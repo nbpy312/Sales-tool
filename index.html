@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SolarEdge — Sales Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET & BASE ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08101e;--surface:#0d1625;--card:#111e30;--border:#1a2d44;
+  --accent:#f59e0b;--accent2:#fbbf24;--accentglow:rgba(245,158,11,.18);
+  --blue:#3b82f6;--green:#22c55e;--red:#ef4444;--purple:#a78bfa;
+  --muted:#4a6080;--text:#dde6f0;--textdim:#7a9bb5;--textsub:#4a6080;
+  --radius:12px;--shadow:0 8px 32px rgba(0,0,0,.5);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(245,158,11,.06),transparent),radial-gradient(ellipse 50% 40% at 100% 80%,rgba(59,130,246,.05),transparent);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── HEADER ── */
+.header{position:sticky;top:0;z-index:200;background:rgba(8,16,30,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 28px;height:62px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 40px rgba(0,0,0,.4)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:3px;color:var(--accent);text-shadow:0 0 24px rgba(245,158,11,.5);display:flex;align-items:center;gap:8px}
+.logo-sub{color:var(--textdim);font-size:11px;letter-spacing:2px;font-family:'DM Sans',sans-serif;font-weight:500;text-transform:uppercase;margin-top:2px}
+
+/* ── MAIN TABS ── */
+.main-nav{display:flex;gap:3px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:4px}
+.main-tab{background:none;border:none;color:var(--textdim);font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;padding:7px 14px;border-radius:7px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.main-tab:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.main-tab.active{background:var(--accent);color:#000;font-weight:700}
+
+/* ── LAYOUT ── */
+.page{display:none;padding:32px;max-width:1120px;margin:0 auto;position:relative;z-index:1}
+.page.active{display:block}
+.page-title{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px;color:var(--accent);margin-bottom:6px;text-shadow:0 0 30px rgba(245,158,11,.3)}
+.page-sub{color:var(--textdim);font-size:13.5px;margin-bottom:28px}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px;transition:border-color .2s}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1.5px;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-sm{padding:16px}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* ── FORM ELEMENTS ── */
+.inp{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;padding:10px 14px;outline:none;transition:border-color .2s;margin-bottom:10px}
+.inp:focus{border-color:var(--accent)}
+textarea.inp{resize:vertical;min-height:88px}
+select.inp{cursor:pointer}
+label.lbl{display:block;font-size:11.5px;color:var(--textdim);margin-bottom:5px;letter-spacing:.5px;font-weight:600;text-transform:uppercase}
+
+/* ── BUTTONS ── */
+.btn{background:var(--accent);border:none;border-radius:8px;color:#000;font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:700;padding:10px 22px;cursor:pointer;transition:all .2s;letter-spacing:.3px}
+.btn:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(245,158,11,.35)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:rgba(255,255,255,.09);box-shadow:none}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:#dc2626;box-shadow:0 6px 20px rgba(239,68,68,.3)}
+.btn-green{background:var(--green);color:#000}
+.btn-green:hover{background:#16a34a;box-shadow:0 6px 20px rgba(34,197,94,.3)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+
+/* ── STATS ── */
+.stat{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.stat-val{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:600;color:var(--accent)}
+.stat-lbl{font-size:10.5px;color:var(--textdim);margin-top:5px;text-transform:uppercase;letter-spacing:1px}
+.stat-trend{font-size:11px;margin-top:4px}
+.trend-up{color:var(--green)}.trend-dn{color:var(--red)}.trend-flat{color:var(--textdim)}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.5px}
+.badge-amber{background:rgba(245,158,11,.15);color:var(--accent);border:1px solid rgba(245,158,11,.3)}
+.badge-green{background:rgba(34,197,94,.13);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+.badge-red{background:rgba(239,68,68,.13);color:var(--red);border:1px solid rgba(239,68,68,.25)}
+.badge-blue{background:rgba(59,130,246,.13);color:var(--blue);border:1px solid rgba(59,130,246,.25)}
+
+/* ── AI RESPONSE ── */
+.ai-out{background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.18);border-radius:10px;padding:18px;margin-top:14px;font-size:13.5px;line-height:1.75;white-space:pre-wrap;color:var(--text);animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ── RADIO PILLS ── */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pill{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:13px;color:var(--textdim);transition:all .2s;user-select:none}
+.pill:hover{color:var(--text)}
+.pill.on{border-color:var(--accent);color:var(--accent);background:rgba(245,158,11,.08)}
+
+/* ── DIVIDER ── */
+hr.div{border:none;border-top:1px solid var(--border);margin:18px 0}
+
+/* ── TAGS ── */
+.tag{display:inline-block;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:var(--blue);border-radius:4px;padding:2px 8px;font-size:11px;margin:2px;cursor:pointer;transition:all .2s}
+.tag:hover{background:rgba(59,130,246,.2)}
+
+/* ── LOADING ── */
+.dots::after{content:'.';animation:ell 1.2s infinite}
+@keyframes ell{0%,20%{content:'.'}40%,60%{content:'..'}80%,100%{content:'...'}}
+
+/* ══════════════════════════════════
+   CALENDAR
+══════════════════════════════════ */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.cal-nav-btn{background:none;border:1px solid var(--border);color:var(--text);border-radius:7px;padding:6px 14px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;transition:all .2s}
+.cal-nav-btn:hover{border-color:var(--accent);color:var(--accent)}
+.cal-month-label{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--text)}
+.cal-year-sel{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:4px 10px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;outline:none}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{text-align:center;font-size:10.5px;font-weight:700;letter-spacing:1px;color:var(--textdim);text-transform:uppercase;padding-bottom:8px}
+.cal-day{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;min-height:68px;padding:6px 8px;cursor:pointer;transition:all .2s;position:relative}
+.cal-day:hover{border-color:var(--accent);background:rgba(245,158,11,.06)}
+.cal-day.today{border-color:var(--blue);box-shadow:0 0 0 1px rgba(59,130,246,.3)}
+.cal-day.selected{border-color:var(--accent);background:rgba(245,158,11,.1)}
+.cal-day.other-month{opacity:.3}
+.cal-day.has-data::after{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--green)}
+.cal-day-num{font-size:12px;font-weight:600;color:var(--textdim)}
+.cal-day.selected .cal-day-num,.cal-day:hover .cal-day-num{color:var(--accent)}
+.cal-day-dot{font-size:9px;margin-top:2px;color:var(--textdim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-day-mini{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--accent);margin-top:1px}
+
+/* day detail panel */
+.day-panel{background:var(--card);border:1px solid var(--accent);border-radius:var(--radius);padding:22px;margin-top:16px;animation:fadeIn .3s ease}
+.day-panel-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1.5px;color:var(--accent);margin-bottom:16px}
+
+/* ══════════════════════════════════
+   TRACKER TABLE
+══════════════════════════════════ */
+.track-table{width:100%;border-collapse:separate;border-spacing:0 4px}
+.track-table th{font-size:10.5px;font-weight:700;letter-spacing:1px;color:var(--textdim);text-transform:uppercase;padding:6px 10px;text-align:center}
+.track-table th:first-child{text-align:left}
+.track-row td{background:rgba(255,255,255,.03);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:5px 4px}
+.track-row td:first-child{border-left:1px solid var(--border);border-radius:8px 0 0 8px;padding-left:12px;font-size:12px;font-weight:600;color:var(--textdim)}
+.track-row td:last-child{border-right:1px solid var(--border);border-radius:0 8px 8px 0}
+.track-inp{width:100%;background:none;border:none;color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;text-align:center;outline:none;padding:4px 0}
+
+/* ══════════════════════════════════
+   ROLE PLAY CHAT
+══════════════════════════════════ */
+.chat-wrap{max-height:380px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chat-msg{max-width:80%;padding:11px 15px;border-radius:10px;font-size:13.5px;line-height:1.65;white-space:pre-wrap}
+.chat-user{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.25);color:var(--text);align-self:flex-end;border-radius:10px 10px 3px 10px}
+.chat-ai{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.18);color:var(--text);align-self:flex-start;border-radius:10px 10px 10px 3px}
+.chat-lbl{font-size:9.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+.chat-bar{border-top:1px solid var(--border);padding:14px;display:flex;gap:10px}
+
+/* ══════════════════════════════════
+   FEEDBACK PAGE
+══════════════════════════════════ */
+.score-ring{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px}
+.ring-num{font-family:'JetBrains Mono',monospace;font-size:52px;font-weight:600;color:var(--accent);line-height:1}
+.ring-lbl{font-size:11px;color:var(--textdim);text-transform:uppercase;letter-spacing:1px}
+.feedback-metric{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.feedback-metric:last-child{border-bottom:none}
+.fm-name{font-size:13px;font-weight:600;flex:0 0 140px;color:var(--text)}
+.fm-bar-wrap{flex:1;background:rgba(255,255,255,.05);border-radius:4px;height:8px;overflow:hidden}
+.fm-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .8s ease}
+.fm-val{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);flex:0 0 40px;text-align:right}
+
+/* ══════════════════════════════════
+   PRINT / PDF STYLES
+══════════════════════════════════ */
+@media print{
+  body{background:#fff!important;color:#000!important}
+  .header,.main-nav,.page:not(#report-page),.no-print{display:none!important}
+  #report-page{display:block!important;padding:24px!important}
+  .report-section{page-break-inside:avoid;margin-bottom:24px}
+  .rpt-title{font-family:'Bebas Neue',sans-serif;font-size:34px;color:#b45309;letter-spacing:2px}
+  .rpt-card{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin-bottom:14px}
+  .rpt-h2{font-size:16px;font-weight:700;color:#1e293b;margin-bottom:10px;border-bottom:2px solid #f59e0b;padding-bottom:6px}
+  .rpt-table{width:100%;border-collapse:collapse;font-size:12px}
+  .rpt-table th{background:#fef3c7;color:#92400e;padding:7px 10px;text-align:left;border:1px solid #fde68a}
+  .rpt-table td{padding:6px 10px;border:1px solid #e2e8f0}
+  .rpt-table tr:nth-child(even) td{background:#fafafa}
+  .ai-out{background:#fffbeb;border:1px solid #fde68a;color:#1e293b}
+  .stat{background:#f8fafc;border:1px solid #e2e8f0}
+  .stat-val{color:#b45309}
+}
+
+/* ══════════════════════════════════
+   MISC
+══════════════════════════════════ */
+.separator{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--textsub);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.separator::before,.separator::after{content:'';flex:1;border-top:1px solid var(--border)}
+.scenario-card{border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;background:rgba(255,255,255,.02)}
+.scenario-card:hover{border-color:var(--accent);background:rgba(245,158,11,.05);transform:translateY(-2px)}
+.highlight-box{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.18);border-radius:8px;padding:14px 16px;font-size:13px;color:var(--textdim);line-height:1.6}
+.highlight-box strong{color:var(--accent)}
+
+@media(max-width:720px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .main-nav{flex-wrap:wrap}
+  .page{padding:16px}
+  .header{padding:0 14px}
+  .cal-day{min-height:48px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header class="header">
+  <div>
+    <div class="logo">☀️ SolarEdge</div>
+    <div class="logo-sub">Sales Performance Platform</div>
+  </div>
+  <nav class="main-nav">
+    <button class="main-tab active" onclick="switchTab('tracker')">📊 Tracker</button>
+    <button class="main-tab" onclick="switchTab('objections')">🛡️ Objections</button>
+    <button class="main-tab" onclick="switchTab('scripts')">📝 Scripts</button>
+    <button class="main-tab" onclick="switchTab('discovery')">🔍 Discovery</button>
+    <button class="main-tab" onclick="switchTab('roleplay')">🎭 Role Play</button>
+    <button class="main-tab" onclick="switchTab('mindset')">💪 Mindset</button>
+    <button class="main-tab" onclick="switchTab('followup')">📧 Follow-Up</button>
+    <button class="main-tab" onclick="switchTab('deals')">🔬 Deals</button>
+    <button class="main-tab" onclick="switchTab('feedback')">📈 Feedback</button>
+  </nav>
+</header>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 1 — TRACKER + CALENDAR
+══════════════════════════════════════════════ -->
+<div id="tracker" class="page active">
+  <div class="page-title">📊 Activity Tracker</div>
+  <div class="page-sub">Log every day. Numbers don't lie. The calendar remembers everything.</div>
+
+  <!-- CALENDAR -->
+  <div class="card">
+    <div class="cal-header">
+      <button class="cal-nav-btn" onclick="calMove(-1)">← Prev</button>
+      <div style="display:flex;align-items:center;gap:14px">
+        <span class="cal-month-label" id="cal-label"></span>
+        <select class="cal-year-sel" id="cal-year-sel" onchange="calYearChange(this.value)"></select>
+      </div>
+      <button class="cal-nav-btn" onclick="calMove(1)">Next →</button>
+    </div>
+    <div class="cal-grid" id="cal-grid">
+      <div class="cal-dow">Mon</div><div class="cal-dow">Tue</div><div class="cal-dow">Wed</div>
+      <div class="cal-dow">Thu</div><div class="cal-dow">Fri</div><div class="cal-dow">Sat</div><div class="cal-dow">Sun</div>
+    </div>
+  </div>
+
+  <!-- DAY DETAIL PANEL -->
+  <div class="day-panel" id="day-panel" style="display:none">
+    <div class="day-panel-title" id="day-panel-title">Select a day</div>
+    <div class="g2">
+      <div>
+        <label class="lbl">Calls Made</label>
+        <input class="inp" type="number" min="0" id="dd-calls" placeholder="0" oninput="saveDay()"/>
+        <label class="lbl">Contacts Reached</label>
+        <input class="inp" type="number" min="0" id="dd-contacts" placeholder="0" oninput="saveDay()"/>
+        <label class="lbl">Appointments Set</label>
+        <input class="inp" type="number" min="0" id="dd-appts" placeholder="0" oninput="saveDay()"/>
+      </div>
+      <div>
+        <label class="lbl">Proposals Sent</label>
+        <input class="inp" type="number" min="0" id="dd-proposals" placeholder="0" oninput="saveDay()"/>
+        <label class="lbl">Deals Closed</label>
+        <input class="inp" type="number" min="0" id="dd-closed" placeholder="0" oninput="saveDay()"/>
+        <label class="lbl">Notes / Objections Heard</label>
+        <textarea class="inp" id="dd-notes" placeholder="What objections came up? Any wins? Anything to remember?" oninput="saveDay()" style="min-height:76px"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEKLY STATS (current week) -->
+  <div class="separator">This Week's Numbers</div>
+  <div class="g3" id="week-stats-grid" style="margin-bottom:20px">
+    <div class="stat"><div class="stat-val" id="ws-calls">—</div><div class="stat-lbl">Total Calls</div></div>
+    <div class="stat"><div class="stat-val" id="ws-contact-rate">—</div><div class="stat-lbl">Contact Rate</div></div>
+    <div class="stat"><div class="stat-val" id="ws-appt-rate">—</div><div class="stat-lbl">Appt Rate</div></div>
+    <div class="stat"><div class="stat-val" id="ws-close-rate">—</div><div class="stat-lbl">Close Rate</div></div>
+    <div class="stat"><div class="stat-val" id="ws-closed">—</div><div class="stat-lbl">Deals Closed</div></div>
+    <div class="stat"><div class="stat-val" id="ws-cpd">—</div><div class="stat-lbl">Calls Per Deal</div></div>
+  </div>
+
+  <!-- ACTIVITY PLANNER -->
+  <div class="separator">Activity Planner</div>
+  <div class="card">
+    <div class="card-title">🎯 Work Backwards From Your Target</div>
+    <div class="g2">
+      <div>
+        <label class="lbl">Monthly Deal Target</label>
+        <input class="inp" type="number" id="plan-target" placeholder="e.g. 8"/>
+        <label class="lbl">Contact Rate % (calls → pickup)</label>
+        <input class="inp" type="number" id="plan-contact" placeholder="e.g. 15"/>
+        <label class="lbl">Appointment Rate % (contact → appt)</label>
+        <input class="inp" type="number" id="plan-appt" placeholder="e.g. 30"/>
+      </div>
+      <div>
+        <label class="lbl">Proposal Rate % (appt → proposal)</label>
+        <input class="inp" type="number" id="plan-proposal" placeholder="e.g. 60"/>
+        <label class="lbl">Close Rate % (proposal → deal)</label>
+        <input class="inp" type="number" id="plan-close" placeholder="e.g. 20"/>
+      </div>
+    </div>
+    <button class="btn" onclick="calcPlan()">Calculate My Daily Blueprint</button>
+    <div id="plan-result" style="display:none;margin-top:18px">
+      <div class="g4" id="plan-grid"></div>
+    </div>
+  </div>
+
+  <!-- ANALYSE BUTTON -->
+  <div class="separator no-print">AI Analysis</div>
+  <div class="card no-print">
+    <div class="card-title">🔍 Analyse My Numbers</div>
+    <p style="font-size:13px;color:var(--textdim);margin-bottom:14px">Select any week on the calendar then hit analyse. I'll tell you exactly where your funnel is leaking.</p>
+    <button class="btn" onclick="analyseWeek()">Analyse This Week</button>
+    <div id="analyse-out" class="ai-out" style="display:none"></div>
+  </div>
+
+  <!-- GENERATE REPORT -->
+  <div class="separator"></div>
+  <div class="card" style="border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.04)">
+    <div class="card-title">📄 Weekly Performance Report</div>
+    <p style="font-size:13px;color:var(--textdim);margin-bottom:16px">Generates a full PDF report with your stats, AI feedback, and weekly summary. Ready to download or print.</p>
+    <div class="btn-row">
+      <button class="btn" onclick="generateReport()">Generate & Download PDF Report</button>
+      <span style="font-size:12px;color:var(--textsub)">Uses current week's data</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 2 — OBJECTIONS
+══════════════════════════════════════════════ -->
+<div id="objections" class="page">
+  <div class="page-title">🛡️ Objection Handler</div>
+  <div class="page-sub">Never be caught off guard. Get 3 field-tested responses instantly.</div>
+  <div class="card">
+    <div class="card-title">Prospect Context</div>
+    <label class="lbl">Prospect Type</label>
+    <div class="pills">
+      <div class="pill on" data-group="obj-prospect" data-val="no-solar" onclick="setPill(this)">🏠 No Solar</div>
+      <div class="pill" data-group="obj-prospect" data-val="has-solar" onclick="setPill(this)">⚡ Has Solar</div>
+    </div>
+    <label class="lbl">Sales Stage</label>
+    <div class="pills">
+      <div class="pill on" data-group="obj-stage" data-val="appointment" onclick="setPill(this)">Setting Appt</div>
+      <div class="pill" data-group="obj-stage" data-val="discovery" onclick="setPill(this)">Discovery</div>
+      <div class="pill" data-group="obj-stage" data-val="proposal" onclick="setPill(this)">Proposal</div>
+      <div class="pill" data-group="obj-stage" data-val="closing" onclick="setPill(this)">Closing</div>
+    </div>
+    <hr class="div"/>
+    <label class="lbl">Quick Objections</label>
+    <div style="margin-bottom:12px">
+      <span class="tag" onclick="setObjText(this)">It's too expensive</span>
+      <span class="tag" onclick="setObjText(this)">I need to think about it</span>
+      <span class="tag" onclick="setObjText(this)">My bill isn't that high</span>
+      <span class="tag" onclick="setObjText(this)">I rent, not own</span>
+      <span class="tag" onclick="setObjText(this)">I already have solar</span>
+      <span class="tag" onclick="setObjText(this)">Technology will get better, I'll wait</span>
+      <span class="tag" onclick="setObjText(this)">I don't trust solar companies</span>
+      <span class="tag" onclick="setObjText(this)">My roof isn't suitable</span>
+      <span class="tag" onclick="setObjText(this)">I'm moving soon</span>
+      <span class="tag" onclick="setObjText(this)">The battery isn't worth it</span>
+    </div>
+    <label class="lbl">Or Type the Exact Objection</label>
+    <textarea class="inp" id="obj-text" placeholder="Type exactly what they said..."></textarea>
+    <button class="btn" onclick="handleObjection()">⚡ Get 3 Responses</button>
+    <div id="obj-out" class="ai-out" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 3 — SCRIPTS
+══════════════════════════════════════════════ -->
+<div id="scripts" class="page">
+  <div class="page-title">📝 Script Builder</div>
+  <div class="page-sub">Word-for-word scripts built for your exact situation. Not generic. Not corporate.</div>
+  <div class="card">
+    <label class="lbl">Channel</label>
+    <div class="pills">
+      <div class="pill on" data-group="sc-channel" data-val="cold-call" onclick="setPill(this)">📞 Cold Call</div>
+      <div class="pill" data-group="sc-channel" data-val="door-knock" onclick="setPill(this)">🚪 Door Knock</div>
+      <div class="pill" data-group="sc-channel" data-val="warm-lead" onclick="setPill(this)">🔥 Warm Lead</div>
+      <div class="pill" data-group="sc-channel" data-val="referral" onclick="setPill(this)">🤝 Referral</div>
+    </div>
+    <label class="lbl">Prospect Type</label>
+    <div class="pills">
+      <div class="pill on" data-group="sc-prospect" data-val="no-solar" onclick="setPill(this)">🏠 No Solar</div>
+      <div class="pill" data-group="sc-prospect" data-val="has-solar" onclick="setPill(this)">⚡ Has Solar — Battery / Upgrade</div>
+    </div>
+    <label class="lbl">Goal</label>
+    <div class="pills">
+      <div class="pill on" data-group="sc-goal" data-val="appointment" onclick="setPill(this)">Set Appointment</div>
+      <div class="pill" data-group="sc-goal" data-val="close" onclick="setPill(this)">One-Call Close</div>
+      <div class="pill" data-group="sc-goal" data-val="followup" onclick="setPill(this)">Follow-Up Call</div>
+    </div>
+    <button class="btn" onclick="buildScript()" style="margin-top:8px">🔨 Build Script</button>
+    <div id="script-out" class="ai-out" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 4 — DISCOVERY
+══════════════════════════════════════════════ -->
+<div id="discovery" class="page">
+  <div class="page-title">🔍 Discovery Questions</div>
+  <div class="page-sub">Stop winging discovery. Ask the right questions and the close takes care of itself.</div>
+  <div class="card">
+    <label class="lbl">Prospect Type</label>
+    <div class="pills">
+      <div class="pill on" data-group="disc-prospect" data-val="no-solar" onclick="setPill(this)">🏠 No Solar</div>
+      <div class="pill" data-group="disc-prospect" data-val="has-solar" onclick="setPill(this)">⚡ Has Solar</div>
+    </div>
+    <label class="lbl">Extra Context (optional)</label>
+    <textarea class="inp" id="disc-context" placeholder="e.g. 'They mentioned high bills', 'retired couple', 'has an EV'..."></textarea>
+    <button class="btn" onclick="genDiscovery()">Generate Discovery Questions</button>
+    <div id="disc-out" class="ai-out" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 5 — ROLE PLAY
+══════════════════════════════════════════════ -->
+<div id="roleplay" class="page">
+  <div class="page-title">🎭 Role Play Partner</div>
+  <div class="page-sub">Practice against tough prospects. Get coached after every session.</div>
+  <div id="rp-scenarios">
+    <div class="g2">
+      <div class="scenario-card" onclick="startScenario('cold-sceptic','Cold Call Sceptic','Hostile from second one — not interested')">
+        <div style="font-size:15px;font-weight:700;margin-bottom:6px">Cold Call Sceptic</div>
+        <div style="font-size:13px;color:var(--textdim)">Hostile from second one — "not interested"</div>
+        <div style="margin-top:12px"><span class="badge badge-amber">START →</span></div>
+      </div>
+      <div class="scenario-card" onclick="startScenario('price-objector','Price Objector','Loves the idea but says it\'s too expensive')">
+        <div style="font-size:15px;font-weight:700;margin-bottom:6px">Price Objector</div>
+        <div style="font-size:13px;color:var(--textdim)">Loves the idea but says it's too expensive</div>
+        <div style="margin-top:12px"><span class="badge badge-amber">START →</span></div>
+      </div>
+      <div class="scenario-card" onclick="startScenario('has-solar-happy','Happy Solar Owner','Has solar, sees no need for a battery')">
+        <div style="font-size:15px;font-weight:700;margin-bottom:6px">Happy Solar Owner</div>
+        <div style="font-size:13px;color:var(--textdim)">Has solar, sees no need for a battery</div>
+        <div style="margin-top:12px"><span class="badge badge-amber">START →</span></div>
+      </div>
+      <div class="scenario-card" onclick="startScenario('thinker','The Thinker','Stalls constantly — needs to talk to spouse')">
+        <div style="font-size:15px;font-weight:700;margin-bottom:6px">The Thinker</div>
+        <div style="font-size:13px;color:var(--textdim)">Stalls constantly — needs to talk to spouse</div>
+        <div style="margin-top:12px"><span class="badge badge-amber">START →</span></div>
+      </div>
+      <div class="scenario-card" onclick="startScenario('savvy','The Savvy Researcher','Done their homework. Asks tough questions')">
+        <div style="font-size:15px;font-weight:700;margin-bottom:6px">The Savvy Researcher</div>
+        <div style="font-size:13px;color:var(--textdim)">Done their homework. Asks tough questions</div>
+        <div style="margin-top:12px"><span class="badge badge-amber">START →</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="rp-chat" style="display:none">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <span class="badge badge-amber" id="rp-badge"></span>
+      <button class="btn btn-ghost" style="padding:5px 12px;font-size:12px" onclick="resetRoleplay()">← Back</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="chat-wrap" id="rp-messages"></div>
+      <div class="chat-bar">
+        <input class="inp" style="margin:0;flex:1" id="rp-input" placeholder="Your response..." onkeydown="if(event.key==='Enter')sendRoleplay()"/>
+        <button class="btn" onclick="sendRoleplay()">Send</button>
+      </div>
+    </div>
+    <div style="margin-top:14px">
+      <button class="btn btn-ghost" id="rp-feedback-btn" style="display:none" onclick="getRpFeedback()">📋 Get Coaching Feedback</button>
+      <div id="rp-feedback" class="ai-out" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 6 — MINDSET
+══════════════════════════════════════════════ -->
+<div id="mindset" class="page">
+  <div class="page-title">💪 Mindset & Reset</div>
+  <div class="page-sub">The mental game wins deals. Use this before every session.</div>
+  <div class="pills">
+    <div class="pill on" data-group="mindset-mode" data-val="reset" onclick="setPill(this);showMindsetMode('reset')">Pre-Call Reset</div>
+    <div class="pill" data-group="mindset-mode" data-val="coaching" onclick="setPill(this);showMindsetMode('coaching')">AI Coaching</div>
+    <div class="pill" data-group="mindset-mode" data-val="reframe" onclick="setPill(this);showMindsetMode('reframe')">Reframe a Loss</div>
+  </div>
+  <div id="mindset-reset">
+    <div id="reset-progress" style="display:flex;gap:6px;margin:16px 0"></div>
+    <div class="card" id="reset-card" style="min-height:180px"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="reset-prev" onclick="resetStep(-1)">← Back</button>
+      <button class="btn" id="reset-next" onclick="resetStep(1)">Next →</button>
+    </div>
+  </div>
+  <div id="mindset-coaching" style="display:none">
+    <div class="card">
+      <label class="lbl">What's been happening? Be honest.</label>
+      <textarea class="inp" id="mindset-text" placeholder="Describe what's been tough — deals, mindset, volume, anything..."></textarea>
+      <button class="btn" onclick="getMindsetCoaching()">Get Mindset Coaching</button>
+      <div id="mindset-out" class="ai-out" style="display:none"></div>
+    </div>
+  </div>
+  <div id="mindset-reframe" style="display:none">
+    <div class="card">
+      <label class="lbl">Describe the loss or bad call</label>
+      <textarea class="inp" id="reframe-text" placeholder="What happened? Walk me through it..."></textarea>
+      <button class="btn" onclick="getReframe()">🔄 Reframe This Loss</button>
+      <div id="reframe-out" class="ai-out" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 7 — FOLLOW-UP
+══════════════════════════════════════════════ -->
+<div id="followup" class="page">
+  <div class="page-title">📧 Follow-Up Email Writer</div>
+  <div class="page-sub">Fast, personal follow-ups that get replies. No corporate waffle.</div>
+  <div class="card">
+    <div class="g2">
+      <div>
+        <label class="lbl">Prospect Name</label>
+        <input class="inp" id="fu-name" placeholder="e.g. Dave"/>
+        <label class="lbl">Last Contact</label>
+        <input class="inp" id="fu-last" placeholder="e.g. Monday call, sent proposal"/>
+      </div>
+      <div>
+        <label class="lbl">Their Main Concern</label>
+        <input class="inp" id="fu-concern" placeholder="e.g. Cost, battery ROI, timing"/>
+        <label class="lbl">Situation / Context</label>
+        <input class="inp" id="fu-situation" placeholder="e.g. Had site survey, went quiet"/>
+      </div>
+    </div>
+    <label class="lbl">Urgency Level</label>
+    <div class="pills">
+      <div class="pill" data-group="fu-urgency" data-val="low" onclick="setPill(this)">Low — Soft touch</div>
+      <div class="pill on" data-group="fu-urgency" data-val="medium" onclick="setPill(this)">Medium — Gentle push</div>
+      <div class="pill" data-group="fu-urgency" data-val="high" onclick="setPill(this)">High — Strong CTA</div>
+    </div>
+    <button class="btn" onclick="writeFollowUp()" style="margin-top:8px">✉️ Write Email</button>
+    <div id="fu-out" class="ai-out" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 8 — DEAL REVIEW
+══════════════════════════════════════════════ -->
+<div id="deals" class="page">
+  <div class="page-title">🔬 Deal Review</div>
+  <div class="page-sub">Every deal is a lesson. Stop guessing why you lost.</div>
+  <div class="card">
+    <label class="lbl">Outcome</label>
+    <div class="pills">
+      <div class="pill on" data-group="dr-outcome" data-val="lost" onclick="setPill(this)">❌ Lost</div>
+      <div class="pill" data-group="dr-outcome" data-val="won" onclick="setPill(this)">✅ Won</div>
+      <div class="pill" data-group="dr-outcome" data-val="stalled" onclick="setPill(this)">⏸️ Stalled</div>
+    </div>
+    <label class="lbl">Stage Where It Happened</label>
+    <input class="inp" id="dr-stage" placeholder="e.g. After proposal, at closing..."/>
+    <label class="lbl">What Happened — Be Specific</label>
+    <textarea class="inp" id="dr-detail" placeholder="Walk me through the deal. What did you say, what did they say..."></textarea>
+    <label class="lbl">Reason They Gave (if any)</label>
+    <input class="inp" id="dr-reason" placeholder="e.g. Going with competitor, too expensive..."/>
+    <button class="btn" onclick="runDealAutopsy()">🔍 Run Deal Autopsy</button>
+    <div id="dr-out" class="ai-out" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE 9 — WEEKLY FEEDBACK
+══════════════════════════════════════════════ -->
+<div id="feedback" class="page">
+  <div class="page-title">📈 Weekly Performance Feedback</div>
+  <div class="page-sub">Honest, constructive coaching based on your actual numbers. No sugar-coating.</div>
+
+  <div class="card">
+    <div class="card-title">Performance Snapshot</div>
+    <div class="g3" id="fb-stats" style="margin-bottom:20px">
+      <div class="stat"><div class="stat-val" id="fb-calls">—</div><div class="stat-lbl">Calls This Week</div></div>
+      <div class="stat"><div class="stat-val" id="fb-appts">—</div><div class="stat-lbl">Appointments</div></div>
+      <div class="stat"><div class="stat-val" id="fb-closed">—</div><div class="stat-lbl">Deals Closed</div></div>
+    </div>
+    <div class="card-title" style="font-size:14px;margin-bottom:12px">Conversion Funnel Rates</div>
+    <div id="fb-metrics">
+      <div class="feedback-metric">
+        <div class="fm-name">Contact Rate</div>
+        <div class="fm-bar-wrap"><div class="fm-bar" id="fb-bar-contact" style="width:0%"></div></div>
+        <div class="fm-val" id="fb-val-contact">—</div>
+      </div>
+      <div class="feedback-metric">
+        <div class="fm-name">Appt Rate</div>
+        <div class="fm-bar-wrap"><div class="fm-bar" id="fb-bar-appt" style="width:0%"></div></div>
+        <div class="fm-val" id="fb-val-appt">—</div>
+      </div>
+      <div class="feedback-metric">
+        <div class="fm-name">Close Rate</div>
+        <div class="fm-bar-wrap"><div class="fm-bar" id="fb-bar-close" style="width:0%"></div></div>
+        <div class="fm-val" id="fb-val-close">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧠 Get Your Weekly Coaching Report</div>
+    <p style="font-size:13px;color:var(--textdim);margin-bottom:14px">I'll analyse your full week, identify exactly where you're leaking, what you're doing well, and give you a prioritised action plan for next week.</p>
+    <div class="g2" style="margin-bottom:14px">
+      <div>
+        <label class="lbl">Biggest Challenge This Week</label>
+        <textarea class="inp" id="fb-challenge" placeholder="What felt hardest? Objections? Follow-ups? Appointment setting?"></textarea>
+      </div>
+      <div>
+        <label class="lbl">Any wins or moments that worked?</label>
+        <textarea class="inp" id="fb-wins" placeholder="What went well, even small things..."></textarea>
+      </div>
+    </div>
+    <button class="btn" onclick="getWeeklyFeedback()">📊 Generate My Coaching Report</button>
+    <div id="fb-out" class="ai-out" style="display:none"></div>
+  </div>
+
+  <div class="card" style="border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.04)">
+    <div class="card-title">📄 Download Performance Report</div>
+    <p style="font-size:13px;color:var(--textdim);margin-bottom:16px">Full PDF with your weekly stats, AI coaching feedback, and action plan.</p>
+    <button class="btn" onclick="generateReport()">Generate & Download PDF Report</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     HIDDEN REPORT PAGE (for PDF print)
+══════════════════════════════════════════════ -->
+<div id="report-page" style="display:none">
+  <div id="report-content"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// CONSTANTS & STATE
+// ══════════════════════════════════════════════
+const API_URL = 'https://api.anthropic.com/v1/messages';
+const MODEL = 'claude-sonnet-4-20250514';
+const STORAGE_KEY = 'solaredge_v2';
+
+let state = {
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  selectedDate: null,
+  days: {},        // key: "YYYY-MM-DD" → {calls,contacts,appts,proposals,closed,notes}
+  rpMessages: [],
+  rpScenario: null,
+  resetStepIdx: 0,
+};
+
+function saveState(){localStorage.setItem(STORAGE_KEY, JSON.stringify({days: state.days}))}
+function loadState(){
+  try{
+    const s = JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+    if(s.days) state.days = s.days;
+  }catch(e){}
+}
+loadState();
+
+// ── TAB SWITCHING ──
+function switchTab(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.main-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.main-tab').forEach(b=>{
+    if(b.getAttribute('onclick').includes(`'${id}'`)) b.classList.add('active');
+  });
+  if(id==='feedback') refreshFeedbackStats();
+  if(id==='tracker') refreshWeekStats();
+}
+
+// ── PILL SELECTOR ──
+function setPill(el){
+  const g = el.dataset.group;
+  document.querySelectorAll(`[data-group="${g}"]`).forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+}
+function getPill(group){
+  const el = document.querySelector(`[data-group="${group}"].on`);
+  return el ? el.dataset.val : '';
+}
+
+// ── AI STREAM ──
+async function streamAI(system, user, outEl){
+  outEl.style.display='block';
+  outEl.textContent='';
+  const res = await fetch(API_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({model:MODEL,max_tokens:1000,stream:true,system,messages:[{role:'user',content:user}]})
+  });
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let full='';
+  while(true){
+    const {done,value}=await reader.read();
+    if(done)break;
+    const lines=dec.decode(value).split('\n').filter(l=>l.startsWith('data: '));
+    for(const line of lines){
+      try{
+        const j=JSON.parse(line.slice(6));
+        if(j.type==='content_block_delta'&&j.delta?.text){full+=j.delta.text;outEl.textContent=full}
+      }catch(e){}
+    }
+  }
+  return full;
+}
+async function callAI(system,user){
+  const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,max_tokens:1000,system,messages:[{role:'user',content:user}]})});
+  const d=await res.json();
+  return d.content?.[0]?.text||'';
+}
+
+// ══════════════════════════════════════════════
+// CALENDAR
+// ══════════════════════════════════════════════
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function dateKey(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function todayKey(){const t=new Date();return dateKey(t.getFullYear(),t.getMonth(),t.getDate())}
+
+function buildYearSel(){
+  const sel=document.getElementById('cal-year-sel');
+  sel.innerHTML='';
+  const cur=new Date().getFullYear();
+  for(let y=cur-5;y<=cur+2;y++){
+    const o=document.createElement('option');
+    o.value=y;o.textContent=y;
+    if(y===state.calYear)o.selected=true;
+    sel.appendChild(o);
+  }
+}
+function calYearChange(y){state.calYear=parseInt(y);renderCal()}
+function calMove(dir){
+  state.calMonth+=dir;
+  if(state.calMonth>11){state.calMonth=0;state.calYear++;}
+  if(state.calMonth<0){state.calMonth=11;state.calYear--;}
+  buildYearSel();renderCal();
+}
+
+function renderCal(){
+  document.getElementById('cal-label').textContent=MONTHS[state.calMonth]+' '+state.calYear;
+  const grid=document.getElementById('cal-grid');
+  // remove old day cells (keep header DOW)
+  const cells=grid.querySelectorAll('.cal-day');
+  cells.forEach(c=>c.remove());
+
+  const firstDay=new Date(state.calYear,state.calMonth,1).getDay();
+  const offset=(firstDay===0)?6:firstDay-1; // Mon=0
+  const daysInMonth=new Date(state.calYear,state.calMonth+1,0).getDate();
+  const prevDays=new Date(state.calYear,state.calMonth,0).getDate();
+  const tKey=todayKey();
+
+  // prev month padding
+  for(let i=offset-1;i>=0;i--){
+    const d=document.createElement('div');
+    d.className='cal-day other-month';
+    d.innerHTML=`<div class="cal-day-num">${prevDays-i}</div>`;
+    grid.appendChild(d);
+  }
+  // this month
+  for(let d=1;d<=daysInMonth;d++){
+    const key=dateKey(state.calYear,state.calMonth,d);
+    const data=state.days[key];
+    const cell=document.createElement('div');
+    let cls='cal-day';
+    if(key===tKey)cls+=' today';
+    if(state.selectedDate===key)cls+=' selected';
+    if(data&&(data.calls||data.contacts||data.appts||data.proposals||data.closed))cls+=' has-data';
+    cell.className=cls;
+    cell.onclick=()=>selectDay(key,d);
+    let mini='';
+    if(data){
+      if(data.calls)mini+=`<div class="cal-day-mini">☎ ${data.calls}</div>`;
+      if(data.closed)mini+=`<div class="cal-day-mini" style="color:var(--green)">✓ ${data.closed}</div>`;
+    }
+    cell.innerHTML=`<div class="cal-day-num">${d}</div>${mini}`;
+    grid.appendChild(cell);
+  }
+  // next month
+  const total=offset+daysInMonth;
+  const remainder=total%7===0?0:7-(total%7);
+  for(let d=1;d<=remainder;d++){
+    const cell=document.createElement('div');
+    cell.className='cal-day other-month';
+    cell.innerHTML=`<div class="cal-day-num">${d}</div>`;
+    grid.appendChild(cell);
+  }
+}
+
+function selectDay(key,dayNum){
+  state.selectedDate=key;
+  renderCal();
+  const panel=document.getElementById('day-panel');
+  panel.style.display='block';
+  document.getElementById('day-panel-title').textContent=`📅 ${MONTHS[state.calMonth]} ${dayNum}, ${state.calYear}`;
+  const data=state.days[key]||{};
+  document.getElementById('dd-calls').value=data.calls||'';
+  document.getElementById('dd-contacts').value=data.contacts||'';
+  document.getElementById('dd-appts').value=data.appts||'';
+  document.getElementById('dd-proposals').value=data.proposals||'';
+  document.getElementById('dd-closed').value=data.closed||'';
+  document.getElementById('dd-notes').value=data.notes||'';
+  refreshWeekStats();
+}
+
+function saveDay(){
+  if(!state.selectedDate)return;
+  state.days[state.selectedDate]={
+    calls:parseInt(document.getElementById('dd-calls').value)||0,
+    contacts:parseInt(document.getElementById('dd-contacts').value)||0,
+    appts:parseInt(document.getElementById('dd-appts').value)||0,
+    proposals:parseInt(document.getElementById('dd-proposals').value)||0,
+    closed:parseInt(document.getElementById('dd-closed').value)||0,
+    notes:document.getElementById('dd-notes').value,
+  };
+  saveState();
+  renderCal();
+  refreshWeekStats();
+}
+
+function getWeekDays(referenceDate){
+  const d=referenceDate?new Date(referenceDate):new Date();
+  const day=d.getDay();
+  const mon=new Date(d);
+  mon.setDate(d.getDate()-((day+6)%7));
+  const keys=[];
+  for(let i=0;i<7;i++){
+    const dd=new Date(mon);dd.setDate(mon.getDate()+i);
+    keys.push(dateKey(dd.getFullYear(),dd.getMonth(),dd.getDate()));
+  }
+  return keys;
+}
+
+function sumWeek(keys){
+  const t={calls:0,contacts:0,appts:0,proposals:0,closed:0};
+  keys.forEach(k=>{const d=state.days[k];if(d){Object.keys(t).forEach(m=>{t[m]+=(d[m]||0);})}});
+  return t;
+}
+
+function refreshWeekStats(){
+  const ref=state.selectedDate||todayKey();
+  const keys=getWeekDays(ref);
+  const t=sumWeek(keys);
+  document.getElementById('ws-calls').textContent=t.calls||'—';
+  document.getElementById('ws-contact-rate').textContent=t.calls>0?((t.contacts/t.calls*100).toFixed(1)+'%'):'—';
+  document.getElementById('ws-appt-rate').textContent=t.contacts>0?((t.appts/t.contacts*100).toFixed(1)+'%'):'—';
+  document.getElementById('ws-close-rate').textContent=t.proposals>0?((t.closed/t.proposals*100).toFixed(1)+'%'):'—';
+  document.getElementById('ws-closed').textContent=t.closed||'—';
+  document.getElementById('ws-cpd').textContent=t.closed>0?Math.round(t.calls/t.closed):'—';
+}
+
+// ══════════════════════════════════════════════
+// ACTIVITY PLANNER
+// ══════════════════════════════════════════════
+function calcPlan(){
+  const target=parseFloat(document.getElementById('plan-target').value)||0;
+  const cr=parseFloat(document.getElementById('plan-close').value)/100||.2;
+  const pr=parseFloat(document.getElementById('plan-proposal').value)/100||.6;
+  const ar=parseFloat(document.getElementById('plan-appt').value)/100||.3;
+  const cor=parseFloat(document.getElementById('plan-contact').value)/100||.15;
+  const proposals=cr>0?Math.ceil(target/cr):0;
+  const appts=pr>0?Math.ceil(proposals/pr):0;
+  const contacts=ar>0?Math.ceil(appts/ar):0;
+  const calls=cor>0?Math.ceil(contacts/cor):0;
+  const grid=document.getElementById('plan-grid');
+  grid.innerHTML=[
+    ['☎️ Calls/Day',Math.ceil(calls/22)],['🤝 Contacts/Day',Math.ceil(contacts/22)],
+    ['📅 Appts/Week',Math.ceil(appts/4)],['📋 Proposals/Week',Math.ceil(proposals/4)],
+    ['💰 Deals/Month',target],['📊 Total Calls/Mo',calls]
+  ].map(([l,v])=>`<div class="stat"><div class="stat-val">${v}</div><div class="stat-lbl">${l}</div></div>`).join('');
+  document.getElementById('plan-result').style.display='block';
+}
+
+// ══════════════════════════════════════════════
+// ANALYSE WEEK
+// ══════════════════════════════════════════════
+async function analyseWeek(){
+  const ref=state.selectedDate||todayKey();
+  const keys=getWeekDays(ref);
+  const t=sumWeek(keys);
+  const outEl=document.getElementById('analyse-out');
+  const btn=event.target;
+  btn.disabled=true;btn.textContent='Analysing...';
+  const sys=`You are a brutal, honest solar sales coach. You sell residential solar and battery systems in Australia. Analyse these weekly activity metrics and give direct, specific feedback in 5-7 bullet points. No fluff. Identify the exact leak in the funnel and tell them what to fix Monday morning.`;
+  const msg=`Weekly solar sales metrics:
+Calls: ${t.calls} | Contacts: ${t.contacts} | Appointments: ${t.appts} | Proposals: ${t.proposals} | Deals Closed: ${t.closed}
+Contact rate: ${t.calls>0?((t.contacts/t.calls*100).toFixed(1)):0}% | Appt rate: ${t.contacts>0?((t.appts/t.contacts*100).toFixed(1)):0}% | Close rate: ${t.proposals>0?((t.closed/t.proposals*100).toFixed(1)):0}%
+Day notes: ${keys.map(k=>state.days[k]?.notes).filter(Boolean).join(' | ')||'none'}
+Give me brutal, actionable feedback.`;
+  await streamAI(sys,msg,outEl);
+  btn.disabled=false;btn.textContent='Analyse This Week';
+}
+
+// ══════════════════════════════════════════════
+// OBJECTIONS
+// ══════════════════════════════════════════════
+function setObjText(el){document.getElementById('obj-text').value=el.textContent.trim()}
+async function handleObjection(){
+  const obj=document.getElementById('obj-text').value.trim();
+  if(!obj)return;
+  const outEl=document.getElementById('obj-out');
+  const btn=event.target;btn.disabled=true;btn.textContent='Getting responses...';
+  const sys=`You are an elite solar sales trainer. Residential solar and battery systems in Australia. Give 3 distinct, field-tested word-for-word responses. Format each:
+RESPONSE 1 — [STRATEGY NAME]
+[The actual words to say]
+
+RESPONSE 2 — [STRATEGY NAME]
+[The actual words to say]
+
+RESPONSE 3 — [STRATEGY NAME]
+[The actual words to say]
+
+WHEN TO USE EACH — one line each.
+Be specific, conversational. Real words that work on doorsteps and phones.`;
+  const msg=`Prospect type: ${getPill('obj-prospect')==='no-solar'?'No existing solar':'Has existing solar, exploring battery/upgrade'}
+Stage: ${getPill('obj-stage')}
+Objection: "${obj}"`;
+  await streamAI(sys,msg,outEl);
+  btn.disabled=false;btn.textContent='⚡ Get 3 Responses';
+}
+
+// ══════════════════════════════════════════════
+// SCRIPTS
+// ══════════════════════════════════════════════
+async function buildScript(){
+  const outEl=document.getElementById('script-out');
+  const btn=event.target;btn.disabled=true;btn.textContent='Building...';
+  const sys=`You are an elite solar sales script writer for Australian residential solar and battery systems. Write real, word-for-word scripts. Use pattern interrupts. Be conversational. Sections: OPENER / HOOK / QUALIFY / BRIDGE / ASK / HANDLE RESISTANCE / CLOSE. Include [PAUSE], [WAIT], [IF YES:] [IF NO:] branching. Don't sound like a robot.`;
+  const msg=`Channel: ${getPill('sc-channel')} | Prospect: ${getPill('sc-prospect')==='no-solar'?'No solar':'Has solar'} | Goal: ${getPill('sc-goal')}`;
+  await streamAI(sys,msg,outEl);
+  btn.disabled=false;btn.textContent='🔨 Build Script';
+}
+
+// ══════════════════════════════════════════════
+// DISCOVERY
+// ══════════════════════════════════════════════
+async function genDiscovery(){
+  const outEl=document.getElementById('disc-out');
+  const btn=event.target;btn.disabled=true;btn.textContent='Generating...';
+  const sys=`You are a master solar sales trainer. Generate powerful discovery questions for Australian residential solar. Format grouped: FINANCIAL PAIN / USAGE & LIFESTYLE / DECISION MAKING / FUTURE INTENT. Include why each matters in [brackets]. Feel natural, not interrogative.`;
+  const msg=`Prospect: ${getPill('disc-prospect')==='no-solar'?'No solar':'Has solar, exploring battery/upgrade'}
+Context: ${document.getElementById('disc-context').value||'standard residential'}
+Generate 15-20 questions.`;
+  await streamAI(sys,msg,outEl);
+  btn.disabled=false;btn.textContent='Generate Discovery Questions';
+}
+
+// ══════════════════════════════════════════════
+// ROLE PLAY
+// ══════════════════════════════════════════════
+const OPENERS={
+  'cold-sceptic':"Yeah? What do you want. I'm in the middle of something.",
+  'price-objector':"I'm interested in solar but every time I look into it it just seems way too expensive.",
+  'has-solar-happy':"We've had solar for 4 years and we're pretty happy with it. Not sure what else you'd offer us.",
+  'thinker':"Yeah look it sounds interesting but I'd need to sit down with my wife before we could consider anything.",
+  'savvy':"I've spent 3 months researching solar. I know all about the rebates. What makes you actually different?"
+};
+function startScenario(id,label,desc){
+  state.rpScenario={id,label,desc};
+  state.rpMessages=[{role:'prospect',text:OPENERS[id]}];
+  document.getElementById('rp-scenarios').style.display='none';
+  document.getElementById('rp-chat').style.display='block';
+  document.getElementById('rp-badge').textContent=label+' — '+desc;
+  renderChat();
+}
+function resetRoleplay(){
+  state.rpScenario=null;state.rpMessages=[];
+  document.getElementById('rp-scenarios').style.display='block';
+  document.getElementById('rp-chat').style.display='none';
+  document.getElementById('rp-feedback').style.display='none';
+  document.getElementById('rp-feedback-btn').style.display='none';
+}
+function renderChat(){
+  const wrap=document.getElementById('rp-messages');
+  wrap.innerHTML='';
+  state.rpMessages.forEach(m=>{
+    const d=document.createElement('div');
+    const lbl=document.createElement('div');
+    lbl.className='chat-lbl';lbl.style.color=m.role==='sales'?'var(--blue)':'var(--accent)';
+    lbl.textContent=m.role==='sales'?'You':'Prospect';
+    const b=document.createElement('div');
+    b.className='chat-msg '+(m.role==='sales'?'chat-user':'chat-ai');
+    b.textContent=m.text;
+    const wrap2=document.createElement('div');
+    wrap2.style.display='flex';wrap2.style.flexDirection='column';
+    wrap2.style.alignItems=m.role==='sales'?'flex-end':'flex-start';
+    wrap2.appendChild(lbl);wrap2.appendChild(b);
+    wrap.appendChild(wrap2);
+  });
+  wrap.scrollTop=wrap.scrollHeight;
+  if(state.rpMessages.length>4) document.getElementById('rp-feedback-btn').style.display='block';
+}
+async function sendRoleplay(){
+  const inp=document.getElementById('rp-input');
+  const text=inp.value.trim();if(!text)return;
+  inp.value='';
+  state.rpMessages.push({role:'sales',text});
+  renderChat();
+  const sys=`You are roleplaying as a residential solar prospect. Scenario: ${state.rpScenario?.label} — ${state.rpScenario?.desc}. Stay in character. Respond naturally. Be realistic — don't be won over too easily. Keep responses short (1-3 sentences). Never break character or explain yourself.`;
+  const hist=state.rpMessages.map(m=>`${m.role==='sales'?'SALESPERSON':'PROSPECT'}: ${m.text}`).join('\n');
+  const reply=await callAI(sys,hist+'\nPROSPECT:');
+  state.rpMessages.push({role:'prospect',text:reply});
+  renderChat();
+}
+async function getRpFeedback(){
+  const outEl=document.getElementById('rp-feedback');
+  outEl.style.display='block';outEl.textContent='Analysing your performance...';
+  const sys=`You are a brutally honest solar sales coach. Review this roleplay and give direct feedback: what they did well, what they did poorly, what they should have said differently, and the #1 thing to improve. Be specific. Reference exact moments.`;
+  const transcript=state.rpMessages.map(m=>`${m.role==='sales'?'YOU':'PROSPECT'}: ${m.text}`).join('\n');
+  await streamAI(sys,`Scenario: ${state.rpScenario?.label}\n\n${transcript}\n\nGive brutal honest coaching.`,outEl);
+}
+
+// ══════════════════════════════════════════════
+// MINDSET
+// ══════════════════════════════════════════════
+const RESET_STEPS=[
+  {icon:'🧠',title:'Acknowledge',text:'Take 30 seconds. Rejection is not evidence of failure — it\'s the cost of doing business. Every top performer has weeks exactly like yours. The question is what you do next.'},
+  {icon:'📊',title:'Separate Emotion From Data',text:'Your results this week are data, not your identity. Stop asking "why am I failing?" Start asking "where exactly is my funnel leaking and what\'s the one thing I fix today?"'},
+  {icon:'🎯',title:'Set a Micro-Target',text:'Don\'t think about the month. Right now: pick ONE thing. "Today I will make 30 calls and get 3 contacts." That\'s it. Win the next hour first.'},
+  {icon:'⚡',title:'Raise Your Energy Before Calling',text:'Stand up. Move. Your prospect hears your posture through the phone. Call someone you know first to warm up your voice. Never dial from a slumped, defeated position.'},
+  {icon:'🔁',title:'Commit to the Process',text:'Close rate follows activity. Activity follows consistency. Do your numbers today regardless of how you feel. Discipline beats motivation every single time. Get on the phone.'},
+];
+function showMindsetMode(mode){
+  document.getElementById('mindset-reset').style.display=mode==='reset'?'block':'none';
+  document.getElementById('mindset-coaching').style.display=mode==='coaching'?'block':'none';
+  document.getElementById('mindset-reframe').style.display=mode==='reframe'?'block':'none';
+}
+function renderResetStep(){
+  const s=RESET_STEPS[state.resetStepIdx];
+  document.getElementById('reset-card').innerHTML=`
+    <div style="font-size:44px;margin-bottom:12px">${s.icon}</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;color:var(--accent);margin-bottom:12px">${state.resetStepIdx+1}/${RESET_STEPS.length} — ${s.title}</div>
+    <div style="font-size:15px;line-height:1.75;color:var(--text)">${s.text}</div>
+  `;
+  const prog=document.getElementById('reset-progress');
+  prog.innerHTML=RESET_STEPS.map((_,i)=>`<div style="flex:1;height:4px;border-radius:2px;background:${i<=state.resetStepIdx?'var(--accent)':'var(--border)'};transition:background .3s"></div>`).join('');
+  document.getElementById('reset-prev').disabled=state.resetStepIdx===0;
+  document.getElementById('reset-next').textContent=state.resetStepIdx===RESET_STEPS.length-1?'🔁 Restart':'Next →';
+}
+function resetStep(dir){
+  if(dir===1&&state.resetStepIdx===RESET_STEPS.length-1){state.resetStepIdx=0;}
+  else{state.resetStepIdx=Math.max(0,Math.min(RESET_STEPS.length-1,state.resetStepIdx+dir));}
+  renderResetStep();
+}
+async function getMindsetCoaching(){
+  const outEl=document.getElementById('mindset-out');
+  const btn=event.target;btn.disabled=true;btn.textContent='Coaching you...';
+  const sys=`You are a no-nonsense, brutally honest sales coach who understands the mental game. They sell residential solar in Australia. Give direct, specific mindset coaching — not fluffy motivation. Challenge them to think differently. End with one specific action to take in the next 10 minutes.`;
+  await streamAI(sys,document.getElementById('mindset-text').value||'Tough two weeks, struggling with appointments and closing.',outEl);
+  btn.disabled=false;btn.textContent='Get Mindset Coaching';
+}
+async function getReframe(){
+  const text=document.getElementById('reframe-text').value.trim();if(!text)return;
+  const outEl=document.getElementById('reframe-out');
+  const btn=event.target;btn.disabled=true;btn.textContent='Reframing...';
+  const sys=`You are an elite sales coach. Take a lost deal or bad call and extract: 1) What actually went wrong (be honest), 2) What to do differently, 3) The hidden lesson. Don't sugarcoat it.`;
+  await streamAI(sys,`Situation: ${text}`,outEl);
+  btn.disabled=false;btn.textContent='🔄 Reframe This Loss';
+}
+
+// ══════════════════════════════════════════════
+// FOLLOW-UP
+// ══════════════════════════════════════════════
+async function writeFollowUp(){
+  const outEl=document.getElementById('fu-out');
+  const btn=event.target;btn.disabled=true;btn.textContent='Writing...';
+  const sys=`You are a solar sales expert. Write short, punchy follow-up emails that get responses. Subject line + body. Sound like a real person, not a company. Max 120 words. End with a clear, low-friction CTA.`;
+  const msg=`Prospect: ${document.getElementById('fu-name').value||'the prospect'}
+Last contact: ${document.getElementById('fu-last').value||'last week'}
+Situation: ${document.getElementById('fu-situation').value||'standard follow-up'}
+Main concern: ${document.getElementById('fu-concern').value||'cost'}
+Urgency: ${getPill('fu-urgency')}`;
+  await streamAI(sys,msg,outEl);
+  btn.disabled=false;btn.textContent='✉️ Write Email';
+}
+
+// ══════════════════════════════════════════════
+// DEAL REVIEW
+// ══════════════════════════════════════════════
+async function runDealAutopsy(){
+  const detail=document.getElementById('dr-detail').value.trim();if(!detail)return;
+  const outEl=document.getElementById('dr-out');
+  const btn=event.target;btn.disabled=true;btn.textContent='Analysing...';
+  const sys=`You are a brutally honest solar sales coach doing a deal post-mortem. Diagnose EXACTLY what went wrong (or right). Give: ROOT CAUSE / WHAT TO DO DIFFERENTLY / THE LESSON / ONE DRILL TO PRACTICE. Be specific. Don't be kind. Be useful.`;
+  const msg=`Outcome: ${getPill('dr-outcome')}
+Stage: ${document.getElementById('dr-stage').value}
+What happened: ${detail}
+Reason given: ${document.getElementById('dr-reason').value||'none'}`;
+  await streamAI(sys,msg,outEl);
+  btn.disabled=false;btn.textContent='🔍 Run Deal Autopsy';
+}
+
+// ══════════════════════════════════════════════
+// FEEDBACK PAGE
+// ══════════════════════════════════════════════
+function refreshFeedbackStats(){
+  const ref=state.selectedDate||todayKey();
+  const keys=getWeekDays(ref);
+  const t=sumWeek(keys);
+  document.getElementById('fb-calls').textContent=t.calls||'—';
+  document.getElementById('fb-appts').textContent=t.appts||'—';
+  document.getElementById('fb-closed').textContent=t.closed||'—';
+  const cr=t.calls>0?(t.contacts/t.calls*100):0;
+  const ar=t.contacts>0?(t.appts/t.contacts*100):0;
+  const xr=t.proposals>0?(t.closed/t.proposals*100):0;
+  document.getElementById('fb-val-contact').textContent=cr.toFixed(1)+'%';
+  document.getElementById('fb-val-appt').textContent=ar.toFixed(1)+'%';
+  document.getElementById('fb-val-close').textContent=xr.toFixed(1)+'%';
+  document.getElementById('fb-bar-contact').style.width=Math.min(cr,100)+'%';
+  document.getElementById('fb-bar-appt').style.width=Math.min(ar,100)+'%';
+  document.getElementById('fb-bar-close').style.width=Math.min(xr,100)+'%';
+}
+
+async function getWeeklyFeedback(){
+  const ref=state.selectedDate||todayKey();
+  const keys=getWeekDays(ref);
+  const t=sumWeek(keys);
+  const notes=keys.map(k=>state.days[k]?.notes).filter(Boolean).join(' | ');
+  const outEl=document.getElementById('fb-out');
+  const btn=event.target;btn.disabled=true;btn.textContent='Generating report...';
+  const sys=`You are a brutally honest but constructive solar sales coach. Give a comprehensive weekly coaching report. Structure it as:
+## PERFORMANCE VERDICT
+One honest paragraph on the week overall.
+
+## WHAT'S WORKING
+2-3 specific things going well (even if small).
+
+## WHERE YOU'RE LEAKING
+The exact stage(s) in the funnel costing deals.
+
+## ROOT CAUSES
+Why those leaks are happening (be direct).
+
+## ACTION PLAN — NEXT WEEK
+5 specific, prioritised actions. Monday morning ready.
+
+## MINDSET NOTE
+One honest observation about the mental game.
+
+Be direct. Be specific. Be useful.`;
+  const msg=`Weekly stats:
+Calls: ${t.calls} | Contacts: ${t.contacts} | Appointments: ${t.appts} | Proposals: ${t.proposals} | Closed: ${t.closed}
+Contact rate: ${t.calls>0?((t.contacts/t.calls*100).toFixed(1)):0}% | Appt rate: ${t.contacts>0?((t.appts/t.contacts*100).toFixed(1)):0}% | Close rate: ${t.proposals>0?((t.closed/t.proposals*100).toFixed(1)):0}%
+Call notes: ${notes||'none provided'}
+Biggest challenge this week: ${document.getElementById('fb-challenge').value||'not specified'}
+Wins: ${document.getElementById('fb-wins').value||'none mentioned'}`;
+  await streamAI(sys,msg,outEl);
+  btn.disabled=false;btn.textContent='📊 Generate My Coaching Report';
+}
+
+// ══════════════════════════════════════════════
+// PDF REPORT GENERATION
+// ══════════════════════════════════════════════
+async function generateReport(){
+  const ref=state.selectedDate||todayKey();
+  const keys=getWeekDays(ref);
+  const t=sumWeek(keys);
+  const notes=keys.map(k=>{const d=state.days[k];return d?.notes?`${k}: ${d.notes}`:null}).filter(Boolean);
+
+  // Get AI analysis first
+  const btn=event.target;btn.disabled=true;
+  const origText=btn.textContent;btn.textContent='Generating report...';
+
+  const sys=`You are a solar sales coach writing a weekly performance report. Be direct and constructive. Structure: PERFORMANCE SUMMARY / KEY STRENGTHS / AREAS TO IMPROVE / ACTION PLAN FOR NEXT WEEK / MINDSET NOTE. Professional but honest tone.`;
+  const msg=`Calls: ${t.calls} | Contacts: ${t.contacts} | Appts: ${t.appts} | Proposals: ${t.proposals} | Closed: ${t.closed}
+Contact rate: ${t.calls>0?((t.contacts/t.calls*100).toFixed(1)):0}% | Appt rate: ${t.contacts>0?((t.appts/t.contacts*100).toFixed(1)):0}% | Close rate: ${t.proposals>0?((t.closed/t.proposals*100).toFixed(1)):0}%
+Notes: ${notes.join(' | ')||'None'}`;
+
+  let aiText='';
+  try{aiText=await callAI(sys,msg);}catch(e){aiText='Unable to generate AI analysis. Please check your connection.';}
+
+  const weekLabel=`Week of ${MONTHS[state.calMonth]} ${state.calYear}`;
+  const now=new Date().toLocaleDateString('en-AU',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  const reportHTML=`
+    <style>
+      body{font-family:'DM Sans',sans-serif;color:#1e293b;background:#fff;padding:32px;max-width:800px;margin:0 auto}
+      .rpt-header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #f59e0b;padding-bottom:16px;margin-bottom:24px}
+      .rpt-logo{font-family:'Bebas Neue',sans-serif;font-size:32px;color:#b45309;letter-spacing:2px}
+      .rpt-meta{text-align:right;font-size:12px;color:#64748b}
+      .rpt-section{margin-bottom:24px;page-break-inside:avoid}
+      .rpt-h2{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:#b45309;border-left:4px solid #f59e0b;padding-left:12px;margin-bottom:12px}
+      .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:8px}
+      .rpt-stat{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:14px;text-align:center}
+      .rpt-stat-val{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;color:#b45309}
+      .rpt-stat-lbl{font-size:10px;color:#92400e;text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+      .rpt-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}
+      .rpt-table th{background:#fffbeb;color:#92400e;padding:8px 12px;text-align:left;border:1px solid #fde68a;font-weight:700}
+      .rpt-table td{padding:7px 12px;border:1px solid #e2e8f0}
+      .rpt-table tr:nth-child(even) td{background:#fafafa}
+      .ai-box{background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:18px;font-size:13.5px;line-height:1.75;white-space:pre-wrap;color:#1e293b}
+      .footer{margin-top:32px;border-top:1px solid #e2e8f0;padding-top:12px;font-size:11px;color:#94a3b8;text-align:center}
+      @media print{.no-print{display:none}}
+    </style>
+    <div class="rpt-header">
+      <div><div class="rpt-logo">☀️ SolarEdge</div><div style="font-size:13px;color:#64748b;margin-top:4px">Sales Performance Report</div></div>
+      <div class="rpt-meta"><div style="font-size:16px;font-weight:700;color:#1e293b">${weekLabel}</div><div>Generated: ${now}</div></div>
+    </div>
+
+    <div class="rpt-section">
+      <div class="rpt-h2">Weekly Activity Summary</div>
+      <div class="stat-grid">
+        <div class="rpt-stat"><div class="rpt-stat-val">${t.calls}</div><div class="rpt-stat-lbl">Total Calls</div></div>
+        <div class="rpt-stat"><div class="rpt-stat-val">${t.contacts}</div><div class="rpt-stat-lbl">Contacts</div></div>
+        <div class="rpt-stat"><div class="rpt-stat-val">${t.appts}</div><div class="rpt-stat-lbl">Appointments</div></div>
+        <div class="rpt-stat"><div class="rpt-stat-val">${t.proposals}</div><div class="rpt-stat-lbl">Proposals</div></div>
+        <div class="rpt-stat"><div class="rpt-stat-val">${t.closed}</div><div class="rpt-stat-lbl">Deals Closed</div></div>
+        <div class="rpt-stat"><div class="rpt-stat-val">${t.closed>0?Math.round(t.calls/t.closed):'—'}</div><div class="rpt-stat-lbl">Calls Per Deal</div></div>
+      </div>
+    </div>
+
+    <div class="rpt-section">
+      <div class="rpt-h2">Conversion Funnel</div>
+      <table class="rpt-table">
+        <tr><th>Stage</th><th>Count</th><th>Rate</th><th>Benchmark</th><th>Status</th></tr>
+        <tr><td>Contact Rate</td><td>${t.contacts}/${t.calls}</td><td>${t.calls>0?((t.contacts/t.calls*100).toFixed(1)):'—'}%</td><td>~15–20%</td><td>${t.calls>0&&(t.contacts/t.calls)>=.15?'✅ Good':'⚠️ Below target'}</td></tr>
+        <tr><td>Appt Rate</td><td>${t.appts}/${t.contacts}</td><td>${t.contacts>0?((t.appts/t.contacts*100).toFixed(1)):'—'}%</td><td>~25–35%</td><td>${t.contacts>0&&(t.appts/t.contacts)>=.25?'✅ Good':'⚠️ Below target'}</td></tr>
+        <tr><td>Proposal Rate</td><td>${t.proposals}/${t.appts}</td><td>${t.appts>0?((t.proposals/t.appts*100).toFixed(1)):'—'}%</td><td>~50–70%</td><td>${t.appts>0&&(t.proposals/t.appts)>=.50?'✅ Good':'⚠️ Below target'}</td></tr>
+        <tr><td>Close Rate</td><td>${t.closed}/${t.proposals}</td><td>${t.proposals>0?((t.closed/t.proposals*100).toFixed(1)):'—'}%</td><td>~20–30%</td><td>${t.proposals>0&&(t.closed/t.proposals)>=.20?'✅ Good':'⚠️ Below target'}</td></tr>
+      </table>
+    </div>
+
+    ${notes.length>0?`
+    <div class="rpt-section">
+      <div class="rpt-h2">Daily Notes & Objections</div>
+      <table class="rpt-table">
+        <tr><th>Date</th><th>Notes / Objections</th></tr>
+        ${notes.map(n=>{const[date,...rest]=n.split(': ');return `<tr><td>${date}</td><td>${rest.join(': ')}</td></tr>`}).join('')}
+      </table>
+    </div>`:''}
+
+    <div class="rpt-section">
+      <div class="rpt-h2">AI Coaching Analysis</div>
+      <div class="ai-box">${aiText}</div>
+    </div>
+
+    <div class="footer">SolarEdge Sales Platform — Confidential Performance Report — ${now}</div>
+  `;
+
+  // Open in new window and print
+  const win=window.open('','_blank','width=900,height=800');
+  win.document.write(`<!DOCTYPE html><html><head><title>SolarEdge Report — ${weekLabel}</title><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet"/></head><body>${reportHTML}<script>window.onload=function(){window.print()}<\/script></body></html>`);
+  win.document.close();
+  btn.disabled=false;btn.textContent=origText;
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+buildYearSel();
+renderCal();
+renderResetStep();
+refreshWeekStats();
+</script>
+</body>
+</html>
